@@ -1,0 +1,379 @@
+{
+  "info": {
+    "name": "Clean Architecture University API",
+    "description": "API REST para sistema universitario con Clean Architecture + DDD + CQRS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set('token', jsonData.token);",
+                  "    pm.collectionVariables.set('token', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Estudiantes",
+      "item": [
+        {
+          "name": "Crear Estudiante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Pérez\",\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"12345678\",\n  \"email\": \"juan.perez@example.com\",\n  \"fechaNacimiento\": \"2000-01-15\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes"]
+            }
+          }
+        },
+        {
+          "name": "Listar Estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes"]
+            }
+          }
+        },
+        {
+          "name": "Buscar Estudiante por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Profesores",
+      "item": [
+        {
+          "name": "Crear Profesor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Carlos\",\n  \"apellido\": \"Rodríguez\",\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"11223344\",\n  \"email\": \"carlos.rodriguez@example.com\",\n  \"especialidad\": \"Ingeniería de Software\",\n  \"gradoAcademico\": \"DOCTOR\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/profesores",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profesores"]
+            }
+          }
+        },
+        {
+          "name": "Listar Profesores",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/profesores",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profesores"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Facultades",
+      "item": [
+        {
+          "name": "Crear Facultad",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Facultad de Ingeniería\",\n  \"descripcion\": \"Facultad de Ingeniería y Tecnología\",\n  \"ubicacion\": \"Edificio A - Piso 3\",\n  \"decano\": \"Dr. Alberto Ramírez\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/facultades",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "facultades"]
+            }
+          }
+        },
+        {
+          "name": "Listar Facultades",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/facultades",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "facultades"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Carreras",
+      "item": [
+        {
+          "name": "Crear Carrera",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"facultadId\": 1,\n  \"nombre\": \"Ingeniería de Sistemas\",\n  \"descripcion\": \"Carrera profesional de Ingeniería de Sistemas\",\n  \"duracionSemestres\": 10,\n  \"tituloOtorgado\": \"Ingeniero de Sistemas\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carreras"]
+            }
+          }
+        },
+        {
+          "name": "Listar Carreras por Facultad",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/carreras/facultad/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carreras", "facultad", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Cursos",
+      "item": [
+        {
+          "name": "Crear Curso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carreraId\": 1,\n  \"codigo\": \"IS101\",\n  \"nombre\": \"Programación I\",\n  \"descripcion\": \"Fundamentos de programación\",\n  \"creditos\": 4,\n  \"nivelSemestre\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cursos",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cursos"]
+            }
+          }
+        },
+        {
+          "name": "Listar Cursos por Carrera",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cursos/carrera/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cursos", "carrera", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Secciones",
+      "item": [
+        {
+          "name": "Crear Sección",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cursoId\": 1,\n  \"profesorId\": 1,\n  \"codigo\": \"IS101-A\",\n  \"capacidadMaxima\": 30,\n  \"anio\": 2024,\n  \"semestre\": \"1\",\n  \"aula\": \"A-201\",\n  \"horario\": \"08:00-10:00\",\n  \"dias\": \"LU-MI-VI\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/secciones",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "secciones"]
+            }
+          }
+        },
+        {
+          "name": "Listar Secciones por Curso",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/secciones/curso/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "secciones", "curso", "1"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+

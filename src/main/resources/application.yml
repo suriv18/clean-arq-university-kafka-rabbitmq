@@ -1,0 +1,81 @@
+
+spring:
+  application:
+    name: clean-arq-university
+
+  # Configuración de Base de Datos PostgreSQL
+  datasource:
+    url: jdbc:postgresql://localhost:5433/university_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 20000
+
+  # Configuración de JPA/Hibernate
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none  # none: Los scripts SQL manejan el esquema
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+
+  # Configuración de SQL Scripts
+  sql:
+    init:
+      mode: never  # always, never, embedded
+      schema-locations: classpath:db/init.sql
+      data-locations: classpath:db/data.sql
+
+# Configuración del servidor
+server:
+  port: 8080
+  servlet:
+    context-path: /university-api
+  error:
+    include-message: always
+    include-stacktrace: on_param
+
+# Configuración de Actuator y Métricas
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+# Configuración de SpringDoc OpenAPI (Swagger)
+springdoc:
+  api-docs:
+    path: /api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operationsSorter: method
+    tagsSorter: alpha
+    tryItOutEnabled: true
+    filter: true
+    syntaxHighlight:
+      theme: monokai
+  show-actuator: false
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+
+# Logging
+logging:
+  level:
+    root: INFO
+    org.softprimesolutions.cleanarquniversity: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-d HH:mm:ss} - %msg%n"

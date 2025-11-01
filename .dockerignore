@@ -1,0 +1,35 @@
+# Ignorar archivos innecesarios en el contexto de Docker
+
+# Directorio target de Maven
+target/
+
+# Archivos de IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Documentación
+docs/
+*.md
+!README.md
+
+# Logs
+*.log
+logs/
+
+# Archivos temporales
+tmp/
+temp/
+
