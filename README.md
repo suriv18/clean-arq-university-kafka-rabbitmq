@@ -26,37 +26,141 @@ El proyecto ha sido completamente implementado y está listo para usar:
 
 ---
 
-## 🚀 Inicio Rápido
+## 📥 Para Principiantes: Cómo Clonar y Ejecutar
 
-### Opción 1: Con Docker Compose (⭐ Recomendado)
+### Prerrequisitos
+
+Antes de comenzar, asegúrate de tener instalado:
+
+- ✅ **Git** - [Descargar aquí](https://git-scm.com/downloads)
+- ✅ **Java 21** - [Descargar JDK 21](https://www.oracle.com/java/technologies/downloads/#java21)
+- ✅ **Docker Desktop** (opcional pero recomendado) - [Descargar aquí](https://www.docker.com/products/docker-desktop)
+- ✅ **Maven** (incluido con el proyecto via mvnw)
+
+### Paso 1: Clonar el Repositorio
+
+Abre tu terminal o línea de comandos y ejecuta:
 
 ```bash
-# 1. Levantar PostgreSQL con Docker Compose
+# Clonar el repositorio
+git clone https://gitlab.com/mijael18/clean-arquitecture-ddd-university.git
+
+# Entrar al directorio del proyecto
+cd clean-arquitecture-ddd-university
+```
+
+### Paso 2: Verificar Java
+
+Verifica que tienes Java 21 instalado:
+
+```bash
+java -version
+```
+
+Deberías ver algo como: `java version "21.0.x"`
+
+### Paso 3: Levantar la Base de Datos
+
+**Con Docker (Recomendado):**
+
+```bash
+# Iniciar PostgreSQL con Docker Compose
 docker-compose up -d
 
-# 2. Verificar que PostgreSQL está corriendo
+# Verificar que está corriendo
 docker-compose ps
+```
 
-# 3. Compilar y ejecutar la aplicación
-mvn clean spring-boot:run
+**Sin Docker:**
 
-# Detener los contenedores cuando termines
+1. Instala PostgreSQL 16 en tu computadora
+2. Crea la base de datos:
+   ```bash
+   psql -U postgres -c "CREATE DATABASE university_db;"
+   ```
+3. Ejecuta los scripts de inicialización:
+   ```bash
+   psql -U postgres -d university_db -f src/main/resources/db/init.sql
+   psql -U postgres -d university_db -f src/main/resources/db/data.sql
+   ```
+
+### Paso 4: Ejecutar la Aplicación
+
+```bash
+# Compilar y ejecutar (en Windows)
+mvnw.cmd clean spring-boot:run
+
+# Compilar y ejecutar (en Mac/Linux)
+./mvnw clean spring-boot:run
+```
+
+La aplicación se iniciará en: `http://localhost:8080/university-api`
+
+### Paso 5: Probar que Funciona
+
+Abre tu navegador y visita:
+
+- **Health Check**: http://localhost:8080/university-api/actuator/health
+- **Swagger UI**: http://localhost:8080/university-api/swagger-ui.html
+
+Si ves la documentación de la API, ¡felicidades! 🎉 El proyecto está funcionando correctamente.
+
+### Paso 6: Probar un Endpoint
+
+Puedes probar creando un estudiante con **curl** o **Postman**:
+
+```bash
+curl -X POST http://localhost:8080/university-api/api/estudiantes \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nombre": "Juan",
+    "apellido": "Pérez",
+    "tipoDocumento": "DNI",
+    "numeroDocumento": "12345678",
+    "email": "juan.perez@example.com",
+    "fechaNacimiento": "2000-01-15"
+  }'
+```
+
+### 🆘 Solución de Problemas Comunes
+
+| Problema | Solución |
+|----------|----------|
+| **Puerto 8080 ocupado** | Cambia el puerto en `application.yml`: `server.port: 8081` |
+| **Puerto 5432 ocupado** | Cambia el puerto en `docker-compose.yaml`: `"5433:5432"` |
+| **Error de conexión a BD** | Verifica que Docker esté corriendo: `docker ps` |
+| **Java no encontrado** | Asegúrate de tener Java 21 en tu PATH |
+| **Maven no encontrado** | Usa `mvnw.cmd` (Windows) o `./mvnw` (Mac/Linux) |
+
+### 🛑 Detener la Aplicación
+
+Para detener todo:
+
+```bash
+# Detener la aplicación Spring Boot
+# Presiona Ctrl+C en la terminal donde está corriendo
+
+# Detener Docker Compose
 docker-compose down
 ```
 
-### Opción 2: Sin Docker
+---
+
+## 🚀 Resumen Rápido (Para Usuarios Avanzados)
+
+Si ya tienes experiencia, estos son los comandos esenciales:
 
 ```bash
-# 1. Crear la base de datos PostgreSQL
-psql -U postgres -c "CREATE DATABASE university_db;"
+# Clonar
+git clone https://gitlab.com/mijael18/clean-arquitecture-ddd-university.git
+cd clean-arquitecture-ddd-university
 
-# 2. Ejecutar scripts SQL de inicialización
-psql -U postgres -d university_db -f src/main/resources/db/init.sql
-psql -U postgres -d university_db -f src/main/resources/db/data.sql
-
-# 3. Ejecutar la aplicación
-mvn spring-boot:run
+# Levantar BD y ejecutar
+docker-compose up -d
+mvn clean spring-boot:run
 ```
+
+Accede a: http://localhost:8080/university-api/swagger-ui.html
 
 ### 🌐 Acceder a la API
 - **Base URL**: `http://localhost:8080/university-api`
