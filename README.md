@@ -90,18 +90,44 @@ clean-arq-university/
 ## 🚀 Ejecutar el Proyecto (Paso a Paso)
 
 ### **Requisitos Previos**
-- Docker Desktop instalado
+- **Docker Desktop** instalado y en ejecución ([Descargar aquí](https://www.docker.com/products/docker-desktop/))
+- **Git** instalado ([Descargar aquí](https://git-scm.com/downloads))
 - Java 21 (opcional, si no usas Docker)
-- Maven 3.9+ (opcional)
+- Maven 3.9+ (opcional, si no usas Docker)
 
 ---
 
 ### **Paso 1: Clonar el Proyecto**
-```powershell
+
+#### **Opción A: Usando Git Bash o Terminal**
+```bash
+# Navegar a tu carpeta de proyectos
 cd C:\AmbDesarrollo
-git clone <url-repo>
-cd clean-arq-university
+# O en Linux/Mac: cd ~/proyectos
+
+# Clonar el repositorio
+git clone https://github.com/suriv18/clean-arq-university-kafka-rabbitmq.git
+
+# Entrar a la carpeta del proyecto
+cd clean-arq-university-kafka-rabbitmq
 ```
+
+#### **Opción B: Usando GitHub Desktop** (Más fácil para principiantes)
+1. Descarga **GitHub Desktop**: https://desktop.github.com/
+2. Abre GitHub Desktop
+3. Click en **File** → **Clone Repository**
+4. Pega la URL: `https://github.com/suriv18/clean-arq-university-kafka-rabbitmq.git`
+5. Elige la carpeta donde guardar el proyecto
+6. Click en **Clone**
+
+#### **Opción C: Descargar ZIP** (Sin Git)
+1. Ir a: https://github.com/suriv18/clean-arq-university-kafka-rabbitmq
+2. Click en el botón verde **Code**
+3. Click en **Download ZIP**
+4. Extraer el archivo ZIP en tu carpeta de proyectos
+5. Abrir la carpeta extraída en tu terminal o VS Code
+
+> **💡 Tip para principiantes:** Si no tienes Git instalado, usa la Opción C (ZIP). Si quieres aprender Git, usa la Opción A.
 
 ---
 
