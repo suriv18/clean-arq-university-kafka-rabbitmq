@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
  */
 @Tag(name = "Facultades", description = "API para gestión de facultades")
 @RestController
-@RequestMapping("/api/facultades")
+@RequestMapping("/facultades")
 public class FacultadController {
 
     private final CrearFacultadUseCase crearFacultadUseCase;

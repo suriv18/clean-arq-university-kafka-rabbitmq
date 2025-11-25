@@ -23,7 +23,7 @@ import java.util.List;
  */
 @Tag(name = "Carreras", description = "API para gestión de carreras")
 @RestController
-@RequestMapping("/api/carreras")
+@RequestMapping("/carreras")
 public class CarreraController {
 
     private final AgregarCarreraUseCase agregarCarreraUseCase;

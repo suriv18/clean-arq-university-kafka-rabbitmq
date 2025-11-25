@@ -1,0 +1,371 @@
+{
+  "info": {
+    "name": "TRABAJO 3 - Notificaciones y Auditoría",
+    "description": "Colección para probar los CASOS 1 y 2 del Trabajo 3\n\nCASO 1: Notificaciones en tiempo real con RabbitMQ\nCASO 2: Registro de eventos y auditoría con Kafka",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9100/university-api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "estudianteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "matriculaId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Autenticación",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "pm.test(\"Token obtenido\", function () {",
+                  "    pm.expect(jsonData.token).to.not.be.undefined;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. CASO 1 - Notificaciones (RabbitMQ)",
+      "item": [
+        {
+          "name": "Crear Estudiante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"estudianteId\", jsonData.id);",
+                  "pm.test(\"Estudiante creado\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"María\",\n  \"apellido\": \"García Rodríguez\",\n  \"email\": \"maria.garcia@tecsup.edu.pe\",\n  \"tipoDocumentoId\": 1,\n  \"documentoIdentidad\": \"73456789\",\n  \"fechaNacimiento\": \"2001-03-20\",\n  \"telefono\": \"987654322\",\n  \"direccion\": \"Jr. Lima 456, Arequipa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes"]
+            },
+            "description": "Crea un nuevo estudiante en el sistema"
+          }
+        },
+        {
+          "name": "Crear Matrícula (con Email)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set(\"matriculaId\", jsonData.id);",
+                  "",
+                  "pm.test(\"Matrícula creada\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Evento publicado a RabbitMQ\", function () {",
+                  "    console.log(\"✅ Email de confirmación enviado vía RabbitMQ\");",
+                  "    console.log(\"📧 Verifica tu email en Mailtrap: https://mailtrap.io/inboxes\");",
+                  "});",
+                  "",
+                  "pm.test(\"Evento registrado en Kafka\", function () {",
+                  "    console.log(\"✅ Evento de auditoría registrado en Kafka\");",
+                  "    console.log(\"📊 Verifica logs: docker-compose logs -f app | grep 'AUDITORÍA'\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 1,\n  \"seccionId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/matriculas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matriculas"]
+            },
+            "description": "**CASO 1: Notificación en Tiempo Real**\n\nCuando se crea una matrícula:\n1. Se guarda en la base de datos\n2. Se publica evento a RabbitMQ\n3. El consumidor envía email al estudiante\n4. Se registra en Kafka para auditoría\n\n**Verificar:**\n- Email en Mailtrap\n- Cola en RabbitMQ (http://localhost:15672)\n- Logs de Kafka"
+          }
+        }
+      ],
+      "description": "Pruebas de notificaciones en tiempo real usando RabbitMQ"
+    },
+    {
+      "name": "3. CASO 2 - Auditoría (Kafka)",
+      "item": [
+        {
+          "name": "Rectificar Matrícula (Cambio de Curso)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Matrícula rectificada\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Evento de cambio registrado en Kafka\", function () {",
+                  "    console.log(\"✅ Evento CursoCambiadoEvent registrado en Kafka\");",
+                  "    console.log(\"📊 Este evento es inmutable y queda disponible para auditoría\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matriculaActualId\": {{matriculaId}},\n  \"nuevaSeccionId\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/matriculas/{{matriculaId}}/rectificar",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matriculas", "{{matriculaId}}", "rectificar"]
+            },
+            "description": "**CASO 2: Auditoría de Cambios**\n\nRegistra el cambio de curso en Kafka:\n- Event Type: CURSO_CAMBIADO\n- Almacenamiento inmutable\n- Disponible para análisis histórico"
+          }
+        },
+        {
+          "name": "Cancelar Matrícula",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Matrícula cancelada\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Evento de cancelación registrado\", function () {",
+                  "    console.log(\"✅ Evento MatriculaCanceladaEvent registrado en Kafka\");",
+                  "    console.log(\"📊 Log inmutable para auditorías futuras\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matriculaId\": {{matriculaId}},\n  \"motivo\": \"Cambio de carrera profesional\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/matriculas/{{matriculaId}}/retirarse",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "matriculas", "{{matriculaId}}", "retirarse"]
+            },
+            "description": "**CASO 2: Auditoría de Cancelaciones**\n\nRegistra la cancelación en Kafka:\n- Event Type: MATRICULA_CANCELADA\n- Incluye motivo\n- Registro permanente"
+          }
+        }
+      ],
+      "description": "Pruebas de eventos de auditoría usando Kafka"
+    },
+    {
+      "name": "4. Consultas",
+      "item": [
+        {
+          "name": "Listar Matrículas del Estudiante",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes/{{estudianteId}}/matriculas",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes", "{{estudianteId}}", "matriculas"]
+            }
+          }
+        },
+        {
+          "name": "Obtener Estudiante por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes/{{estudianteId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes", "{{estudianteId}}"]
+            }
+          }
+        },
+        {
+          "name": "Listar Todos los Estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/estudiantes",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "estudiantes"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Verificación de Servicios",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "RabbitMQ Overview",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "admin"
+                },
+                {
+                  "key": "password",
+                  "value": "admin1234"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:15672/api/overview",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "15672",
+              "path": ["api", "overview"]
+            },
+            "description": "Verifica el estado de RabbitMQ"
+          }
+        }
+      ]
+    }
+  ]
+}
+

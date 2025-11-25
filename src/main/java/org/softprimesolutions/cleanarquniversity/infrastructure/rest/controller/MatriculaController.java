@@ -10,19 +10,24 @@ import org.softprimesolutions.cleanarquniversity.application.dto.command.CrearMa
 import org.softprimesolutions.cleanarquniversity.application.dto.command.RegistrarPagoCommand;
 import org.softprimesolutions.cleanarquniversity.application.dto.response.MatriculaResponse;
 import org.softprimesolutions.cleanarquniversity.application.service.MatriculaApplicationService;
+import org.softprimesolutions.cleanarquniversity.application.service.MatriculaCompletoApplicationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Matrículas", description = "API para gestión de matrículas")
 @RestController
-@RequestMapping("/api/matriculas")
+@RequestMapping("/matriculas")
 public class MatriculaController {
 
     private final MatriculaApplicationService matriculaApplicationService;
+    private final MatriculaCompletoApplicationService matriculaCompletoApplicationService;
 
-    public MatriculaController(MatriculaApplicationService matriculaApplicationService) {
+    public MatriculaController(
+            MatriculaApplicationService matriculaApplicationService,
+            MatriculaCompletoApplicationService matriculaCompletoApplicationService) {
         this.matriculaApplicationService = matriculaApplicationService;
+        this.matriculaCompletoApplicationService = matriculaCompletoApplicationService;
     }
 
     @Operation(summary = "Crear nueva matrícula", description = "Crea una nueva matrícula sin registrar pago")
@@ -33,13 +38,24 @@ public class MatriculaController {
     })
     @PostMapping
     public ResponseEntity<MatriculaResponse> crear(@RequestBody CrearMatriculaCommand command) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        MatriculaResponse response = matriculaCompletoApplicationService.crearMatricula(command);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @Operation(summary = "Crear matrícula con pago", description = "Crea una matrícula y registra el pago inicial")
     @PostMapping("/con-pago")
     public ResponseEntity<MatriculaResponse> crearConPago(@RequestBody MatriculaConPagoRequest request) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        // Primero crear la matrícula
+        MatriculaResponse matricula = matriculaCompletoApplicationService.crearMatricula(request.getMatriculaCommand());
+
+        // Luego registrar el pago si se proporcionó
+        if (request.getPagoCommand() != null) {
+            // Asignar el ID de la matrícula recién creada al comando de pago
+            request.getPagoCommand().setMatriculaId(matricula.getId());
+            matricula = matriculaCompletoApplicationService.registrarPago(request.getPagoCommand());
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(matricula);
     }
 
     @Operation(summary = "Anular matrícula", description = "Anula una matrícula existente")

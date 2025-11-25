@@ -34,6 +34,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * Application Service para gestión de estudiantes
+ */
 @Service
 @Transactional
 public class EstudianteApplicationService implements
@@ -100,6 +103,7 @@ public class EstudianteApplicationService implements
 
         Estudiante estudianteGuardado = estudianteRepository.guardar(estudiante);
 
+        // Crear y publicar evento de dominio
         EstudianteRegistradoEvent event = new EstudianteRegistradoEvent(
                 estudianteGuardado.getId(),
                 estudianteGuardado.getNombre(),
@@ -108,6 +112,9 @@ public class EstudianteApplicationService implements
                 estudianteGuardado.getDocumentoIdentidad().getNumero()
         );
         eventPublisher.publish(event);
+
+        // TODO: En el futuro, integrar con RabbitMQ y Kafka para notificaciones y auditoría
+        // por ahora solo usamos el DomainEventPublisher interno
 
         return estudianteGuardado;
     }
@@ -147,6 +154,8 @@ public class EstudianteApplicationService implements
         );
 
         estudianteRepository.guardar(estudiante);
+
+        // TODO: En el futuro, publicar evento de actualización de contacto a Kafka para auditoría
     }
 
     @Override

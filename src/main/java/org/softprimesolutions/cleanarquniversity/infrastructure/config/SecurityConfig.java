@@ -3,7 +3,6 @@ package org.softprimesolutions.cleanarquniversity.infrastructure.config;
 import org.softprimesolutions.cleanarquniversity.infrastructure.security.JwtRequestFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -28,19 +27,15 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter) throws Exception {
         // ============================================
-        // MODO DESARROLLO - SEGURIDAD DESHABILITADA
+        // 🔓 MODO DE PRUEBA - SEGURIDAD DESHABILITADA
         // ============================================
-        // IMPORTANTE: Habilitar la seguridad antes de pasar a producción
-
+        // Para habilitar seguridad JWT, usa la configuración comentada abajo
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // ✅ TODAS LAS RUTAS SON PÚBLICAS (sin autenticación)
-                        .anyRequest().permitAll()
+                        .anyRequest().permitAll()  // ⚠️ TODAS LAS RUTAS PÚBLICAS PARA PRUEBAS
                 );
-                // Filtro JWT deshabilitado temporalmente
-                // .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
 
@@ -54,18 +49,18 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Rutas públicas (sin autenticación)
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers("/swagger-ui/**", "/api-docs/**", "/swagger-ui.html").permitAll()
 
                         // Endpoints de estudiantes - requieren autenticación
-                        .requestMatchers(HttpMethod.POST, "/api/estudiantes").hasAnyRole("ADMIN", "SECRETARIA")
-                        .requestMatchers(HttpMethod.GET, "/api/estudiantes/**").hasAnyRole("ADMIN", "SECRETARIA", "PROFESOR")
-                        .requestMatchers(HttpMethod.PUT, "/api/estudiantes/**").hasAnyRole("ADMIN", "SECRETARIA")
+                        .requestMatchers(HttpMethod.POST, "/estudiantes").hasAnyRole("ADMIN", "SECRETARIA")
+                        .requestMatchers(HttpMethod.GET, "/estudiantes/**").hasAnyRole("ADMIN", "SECRETARIA", "PROFESOR")
+                        .requestMatchers(HttpMethod.PUT, "/estudiantes/**").hasAnyRole("ADMIN", "SECRETARIA")
 
                         // Endpoints de matrículas - requieren autenticación
-                        .requestMatchers(HttpMethod.POST, "/api/matriculas/**").hasAnyRole("ADMIN", "SECRETARIA")
-                        .requestMatchers(HttpMethod.GET, "/api/matriculas/**").hasAnyRole("ADMIN", "SECRETARIA", "PROFESOR", "ESTUDIANTE")
+                        .requestMatchers(HttpMethod.POST, "/matriculas/**").hasAnyRole("ADMIN", "SECRETARIA")
+                        .requestMatchers(HttpMethod.GET, "/matriculas/**").hasAnyRole("ADMIN", "SECRETARIA", "PROFESOR", "ESTUDIANTE")
 
                         // Todos los demás endpoints requieren autenticación
                         .anyRequest().authenticated()

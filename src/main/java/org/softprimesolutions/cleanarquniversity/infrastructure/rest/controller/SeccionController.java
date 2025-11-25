@@ -23,7 +23,7 @@ import java.util.List;
  */
 @Tag(name = "Secciones", description = "API para gestión de secciones")
 @RestController
-@RequestMapping("/api/secciones")
+@RequestMapping("/secciones")
 public class SeccionController {
 
     private final AgregarSeccionUseCase agregarSeccionUseCase;

@@ -36,21 +36,140 @@ spring:
       schema-locations: classpath:db/init.sql
       data-locations: classpath:db/data.sql
 
+  # Configuración de RabbitMQ
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:admin}
+    password: ${RABBITMQ_PASS:admin1234}
+    # Habilitar confirms/returns para que funcionen los callbacks del RabbitTemplate
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+
+  # Configuración de Mail (Mailtrap)
+  mail:
+    host: ${MAIL_HOST:sandbox.smtp.mailtrap.io}
+    port: ${MAIL_PORT:2525}
+    username: ${MAIL_USERNAME:9cee6fc5cc30d8}
+    password: ${MAIL_PASSWORD:63b4a9fe398971}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+    default-encoding: UTF-8
+
+  # Configuración de Kafka
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        spring.json.add.type.headers: false
+        enable.idempotence: true
+    consumer:
+      group-id: ${KAFKA_GROUP_ID:university-audit-consumer}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+
+  # Configuración de Redis para cache distribuido
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+          max-wait: -1ms
+
+  # Configuración de Cache
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000  # 10 minutos por defecto
+      cache-null-values: false
+
 # Configuración del servidor
 server:
-  port: 8080
+  port: ${APP_PORT:8080}
   servlet:
     context-path: /university-api
   error:
     include-message: always
     include-stacktrace: on_param
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 10
 
 # Configuración de Actuator y Métricas
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus,caches,circuitbreakers,ratelimiters
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  health:
+    db:
+      enabled: true
+    rabbit:
+      enabled: true
+    kafka:
+      enabled: true
+    redis:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# Configuración de Resilience4j
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 60s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 1000
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+  bulkhead:
+    configs:
+      default:
+        maxConcurrentCalls: 10
+        maxWaitDuration: 500ms
 
 # Configuración de SpringDoc OpenAPI (Swagger)
 springdoc:
@@ -79,3 +198,22 @@ logging:
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
   pattern:
     console: "%d{yyyy-MM-d HH:mm:ss} - %msg%n"
+
+# Configuración personalizada de RabbitMQ
+rabbitmq:
+  exchange: ${RABBITMQ_EXCHANGE:user-exchange}
+  queue: ${RABBITMQ_QUEUE:email-queue}
+  routing-key: ${RABBITMQ_ROUTING_KEY:email.notification}
+
+# Configuración personalizada de Mail
+mail:
+  from: ${MAIL_FROM:noreply@demomailtrap.co}
+
+# Configuración personalizada de Kafka
+kafka:
+  bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+  topic:
+    audit: ${KAFKA_TOPIC_AUDIT:matricula-audit-events}
+  consumer:
+    group-id: ${KAFKA_GROUP_ID:university-audit-consumer}
+

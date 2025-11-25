@@ -35,6 +35,7 @@ public class MatriculaCompletoApplicationService {
     private final MatriculaValidationService matriculaValidationService;
     private final PagoValidationService pagoValidationService;
     private final CalificacionValidationService calificacionValidationService;
+    private final MatriculaApplicationService matriculaApplicationService;
 
     public MatriculaCompletoApplicationService(
             MatriculaRepository matriculaRepository,
@@ -42,13 +43,15 @@ public class MatriculaCompletoApplicationService {
             SeccionRepository seccionRepository,
             MatriculaValidationService matriculaValidationService,
             PagoValidationService pagoValidationService,
-            CalificacionValidationService calificacionValidationService) {
+            CalificacionValidationService calificacionValidationService,
+            MatriculaApplicationService matriculaApplicationService) {
         this.matriculaRepository = matriculaRepository;
         this.estudianteRepository = estudianteRepository;
         this.seccionRepository = seccionRepository;
         this.matriculaValidationService = matriculaValidationService;
         this.pagoValidationService = pagoValidationService;
         this.calificacionValidationService = calificacionValidationService;
+        this.matriculaApplicationService = matriculaApplicationService;
     }
 
     /**
@@ -101,10 +104,11 @@ public class MatriculaCompletoApplicationService {
         seccion.incrementarMatriculados();
         seccionRepository.guardar(seccion);
 
-        // Persistir matrícula
-        matricula = matriculaRepository.guardar(matricula);
+        // Persistir matrícula y publicar eventos (delegamos en MatriculaApplicationService)
+        // Este método hace el save y publica los eventos a RabbitMQ y Kafka
+        MatriculaResponse response = matriculaApplicationService.crearMatricula(matricula);
 
-        return MatriculaMapper.toResponse(matricula);
+        return response;
     }
 
     /**

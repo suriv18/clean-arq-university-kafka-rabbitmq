@@ -1,322 +1,455 @@
-# 🎓 Clean Architecture + DDD - Sistema Universitario
+# 🎓 Sistema Universitario - Clean Architecture
 
-[![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.6-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue.svg)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
-
-Proyecto de ejemplo que implementa **Clean Architecture** y **Domain-Driven Design (DDD)** para un sistema de gestión universitaria.
-
-## ✅ Estado: COMPLETO Y FUNCIONAL
-
-**Última Actualización: 2025-10-31**
-
-El proyecto ha sido completamente implementado y está listo para usar:
-- ✅ **Arquitectura Clean completa** (Domain, Application, Infrastructure)
-- ✅ **DDD implementado correctamente** con agregados, value objects y domain services
-- ✅ **Base de datos PostgreSQL sincronizada** con el modelo de dominio
-- ✅ **7 Application Services funcionales** con 40+ Use Cases implementados
-- ✅ **5 Controllers REST** completamente operativos
-- ✅ **27 Endpoints disponibles** (24 funcionales, 3 pendientes)
-- ✅ **Optimistic Locking eliminado** para simplificar
-- ✅ **Seguridad JWT deshabilitada temporalmente** para facilitar pruebas
-- ✅ **Tests unitarios** para Use Cases principales
-- ✅ **Documentación completa de API** con ejemplos en Postman
-- ✅ **Docker Compose** configurado para desarrollo
+Sistema de gestión universitaria construido con **Clean Architecture**, **Spring Boot 3.5.7** y **Java 21**.
 
 ---
 
-## 📥 Para Principiantes: Cómo Clonar y Ejecutar
+## 📖 ¿Qué hace este proyecto?
 
-### Prerrequisitos
+Sistema para gestionar:
+- **Estudiantes**: Registro, consulta, graduación
+- **Cursos y Secciones**: Gestión académica
+- **Matrículas**: Inscripción de estudiantes en cursos
+- **Notificaciones**: Envío automático de emails vía RabbitMQ
+- **Auditoría**: Registro de eventos en Kafka
 
-Antes de comenzar, asegúrate de tener instalado:
+---
 
-- ✅ **Git** - [Descargar aquí](https://git-scm.com/downloads)
-- ✅ **Java 21** - [Descargar JDK 21](https://www.oracle.com/java/technologies/downloads/#java21)
-- ✅ **Docker Desktop** (opcional pero recomendado) - [Descargar aquí](https://www.docker.com/products/docker-desktop)
-- ✅ **Maven** (incluido con el proyecto via mvnw)
+## 🏗️ Arquitectura
 
-### Paso 1: Clonar el Repositorio
+### Clean Architecture (Arquitectura Hexagonal)
 
-Abre tu terminal o línea de comandos y ejecuta:
-
-```bash
-# Clonar el repositorio
-git clone https://gitlab.com/mijael18/clean-arquitecture-ddd-university.git
-
-# Entrar al directorio del proyecto
-cd clean-arquitecture-ddd-university
+```
+┌─────────────────────────────────────────────────┐
+│            INFRASTRUCTURE                        │
+│  (Controllers, BD, RabbitMQ, Kafka, Email)      │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│            APPLICATION                           │
+│       (Casos de Uso, DTOs, Servicios)           │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│              DOMAIN                              │
+│    (Entidades, Reglas de Negocio, Eventos)     │
+└─────────────────────────────────────────────────┘
 ```
 
-### Paso 2: Verificar Java
+**Beneficios:**
+- ✅ Código desacoplado y testeable
+- ✅ Fácil cambiar BD o frameworks
+- ✅ Lógica de negocio independiente
 
-Verifica que tienes Java 21 instalado:
+---
 
-```bash
-java -version
+## 🛠️ Tecnologías
+
+### Backend
+- **Java 21** - Lenguaje de programación
+- **Spring Boot 3.5.7** - Framework principal
+- **PostgreSQL 16** - Base de datos relacional
+- **Hibernate/JPA** - ORM para BD
+
+### Mensajería
+- **RabbitMQ 3.13** - Cola de mensajes para emails
+- **Kafka 7.6** - Event streaming para auditoría
+- **Mailtrap** - SMTP para testing de emails
+
+### Infraestructura
+- **Docker Compose** - Orquestación de contenedores
+- **Redis 7** - Caché distribuido
+- **Maven 3.9** - Gestión de dependencias
+
+---
+
+## 📁 Estructura del Proyecto
+
+```
+clean-arq-university/
+├── src/
+│   ├── main/
+│   │   ├── java/org/softprimesolutions/cleanarquniversity/
+│   │   │   ├── application/          # Casos de uso y DTOs
+│   │   │   ├── domain/               # Entidades, Value Objects, Repositorios
+│   │   │   └── infrastructure/       # Implementaciones (REST, Messaging, DB)
+│   │   └── resources/
+│   │       ├── application.yml       # Configuración local
+│   │       ├── application-docker.yml # Configuración Docker
+│   │       └── db/                   # Scripts SQL
+│   └── test/
+├── docker-compose.yaml               # Orquestación de servicios
+├── Dockerfile                        # Imagen de la aplicación
+├── .env                              # Variables de entorno
+├── pom.xml                           # Dependencias Maven
+└── README.md                         # Este archivo
 ```
 
-Deberías ver algo como: `java version "21.0.x"`
+---
 
-### Paso 3: Levantar la Base de Datos
+## 🚀 Ejecutar el Proyecto (Paso a Paso)
 
-**Con Docker (Recomendado):**
+### **Requisitos Previos**
+- Docker Desktop instalado
+- Java 21 (opcional, si no usas Docker)
+- Maven 3.9+ (opcional)
 
-```bash
-# Iniciar PostgreSQL con Docker Compose
+---
+
+### **Paso 1: Clonar el Proyecto**
+```powershell
+cd C:\AmbDesarrollo
+git clone <url-repo>
+cd clean-arq-university
+```
+
+---
+
+### **Paso 2: Configurar Mailtrap (Opcional)**
+
+Edita el archivo `.env` con tus credenciales:
+
+```dotenv
+MAIL_USERNAME=9cee6fc5cc30d8
+MAIL_PASSWORD=63b4a9fe398971
+```
+
+> **Nota:** Las credenciales por defecto funcionan para testing.
+
+---
+
+### **Paso 3: Iniciar Servicios con Docker**
+```powershell
+# Iniciar todos los contenedores
 docker-compose up -d
 
-# Verificar que está corriendo
-docker-compose ps
+# Ver logs
+docker-compose logs -f app
 ```
 
-**Sin Docker:**
+**Servicios que se levantan:**
 
-1. Instala PostgreSQL 16 en tu computadora
-2. Crea la base de datos:
-   ```bash
-   psql -U postgres -c "CREATE DATABASE university_db;"
-   ```
-3. Ejecuta los scripts de inicialización:
-   ```bash
-   psql -U postgres -d university_db -f src/main/resources/db/init.sql
-   psql -U postgres -d university_db -f src/main/resources/db/data.sql
-   ```
+| Servicio | Puerto | Acceso |
+|----------|--------|--------|
+| **API REST** | 9100 | http://localhost:9100/university-api |
+| **Swagger UI** | 9100 | http://localhost:9100/swagger-ui.html |
+| **Health Check** | 9100 | http://localhost:9100/actuator/health |
+| **PostgreSQL** | 5433 | localhost:5433 (user: postgres, pass: postgres) |
+| **RabbitMQ** | 5672 | AMQP: localhost:5672 |
+| **RabbitMQ Management** | 15672 | http://localhost:15672 (admin / admin1234) |
+| **Kafka** | 29092 | localhost:29092 (host access) |
+| **Kafka UI** | 8081 | http://localhost:8081 |
+| **Redis** | 6379 | localhost:6379 |
 
-### Paso 4: Ejecutar la Aplicación
+**Tiempo de inicio:** ~40 segundos
 
-```bash
-# Compilar y ejecutar (en Windows)
-mvnw.cmd clean spring-boot:run
+---
 
-# Compilar y ejecutar (en Mac/Linux)
-./mvnw clean spring-boot:run
+## 📧 Configuración de Email
+
+**Archivo:** `application.yml` y `.env`
+
+```yaml
+spring:
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 2525
+    username: 9cee6fc5cc30d8
+    password: 63b4a9fe398971
 ```
 
-La aplicación se iniciará en: `http://localhost:8080/university-api`
+**Mailtrap Inbox:** https://mailtrap.io/inboxes
 
-### Paso 5: Probar que Funciona
+> **Nota:** Las credenciales por defecto funcionan para testing. En producción, cambiar por SMTP real (Gmail, SendGrid, etc.)
 
-Abre tu navegador y visita:
+---
 
-- **Health Check**: http://localhost:8080/university-api/actuator/health
-- **Swagger UI**: http://localhost:8080/university-api/swagger-ui.html
+## 🔑 Credenciales del Sistema
 
-Si ves la documentación de la API, ¡felicidades! 🎉 El proyecto está funcionando correctamente.
+### Base de Datos (PostgreSQL)
+- **Host:** localhost:5433
+- **Database:** university_db
+- **User:** postgres
+- **Password:** postgres
 
-### Paso 6: Probar un Endpoint
+### RabbitMQ
+- **Management UI:** http://localhost:15672
+- **User:** admin
+- **Password:** admin1234
 
-Puedes probar creando un estudiante con **curl** o **Postman**:
+### Usuarios de la API (JWT - Deshabilitado por defecto)
+- **Admin:** admin / admin123 (ROLE_ADMIN)
+- **Estudiante:** estudiante / estudiante123 (ROLE_ESTUDIANTE)
+- **Profesor:** profesor / profesor123 (ROLE_PROFESOR)
 
-```bash
-curl -X POST http://localhost:8080/university-api/api/estudiantes \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nombre": "Juan",
-    "apellido": "Pérez",
-    "tipoDocumento": "DNI",
-    "numeroDocumento": "12345678",
-    "email": "juan.perez@example.com",
-    "fechaNacimiento": "2000-01-15"
-  }'
-```
+> **Nota:** La autenticación JWT está deshabilitada para testing. Ver sección "Seguridad" para habilitarla.
 
-### 🆘 Solución de Problemas Comunes
+---
 
-| Problema | Solución |
-|----------|----------|
-| **Puerto 8080 ocupado** | Cambia el puerto en `application.yml`: `server.port: 8081` |
-| **Puerto 5432 ocupado** | Cambia el puerto en `docker-compose.yaml`: `"5433:5432"` |
-| **Error de conexión a BD** | Verifica que Docker esté corriendo: `docker ps` |
-| **Java no encontrado** | Asegúrate de tener Java 21 en tu PATH |
-| **Maven no encontrado** | Usa `mvnw.cmd` (Windows) o `./mvnw` (Mac/Linux) |
+### **Paso 4: Verificar que Todo Está UP**
+```powershell
+# Health check
+curl http://localhost:9100/actuator/health
 
-### 🛑 Detener la Aplicación
-
-Para detener todo:
-
-```bash
-# Detener la aplicación Spring Boot
-# Presiona Ctrl+C en la terminal donde está corriendo
-
-# Detener Docker Compose
-docker-compose down
+# Deberías ver:
+# {
+#   "status": "UP",
+#   "components": {
+#     "db": { "status": "UP" },
+#     "kafka": { "status": "UP" },
+#     "mail": { "status": "UP" },
+#     "rabbitmq": { "status": "UP" }
+#   }
+# }
 ```
 
 ---
 
-## 🚀 Resumen Rápido (Para Usuarios Avanzados)
+### **Paso 5: Probar el Sistema**
 
-Si ya tienes experiencia, estos son los comandos esenciales:
+#### **Crear una Matrícula**
+```powershell
+$body = @{
+    estudianteId = 1
+    seccionId = 1
+    costo = 500.00
+} | ConvertTo-Json
 
-```bash
-# Clonar
-git clone https://gitlab.com/mijael18/clean-arquitecture-ddd-university.git
-cd clean-arquitecture-ddd-university
-
-# Levantar BD y ejecutar
-docker-compose up -d
-mvn clean spring-boot:run
+Invoke-RestMethod -Uri "http://localhost:9100/university-api/matriculas" `
+                  -Method POST `
+                  -Body $body `
+                  -ContentType "application/json"
 ```
 
-Accede a: http://localhost:8080/university-api/swagger-ui.html
-
-### 🌐 Acceder a la API
-- **Base URL**: `http://localhost:8080/university-api`
-- **Health Check**: `http://localhost:8080/university-api/actuator/health`
-- **Swagger UI**: `http://localhost:8080/university-api/swagger-ui.html`
-
-### 🔓 Modo Desarrollo
-La seguridad JWT está **temporalmente deshabilitada** para facilitar las pruebas. No necesitas token de autenticación para acceder a los endpoints.
-
----
-
-## 🐳 Docker Compose
-
-### Comandos Útiles
-
-```bash
-# Iniciar servicios en segundo plano
-docker-compose up -d
-
-# Ver logs de todos los servicios
-docker-compose logs -f
-
-# Ver estado de los contenedores
-docker-compose ps
-
-# Detener servicios (sin eliminar volúmenes)
-docker-compose stop
-
-# Detener y eliminar contenedores
-docker-compose down
-
-# Detener y eliminar contenedores + volúmenes (⚠️ borra datos)
-docker-compose down -v
-
-# Acceder al contenedor de PostgreSQL
-docker-compose exec postgres psql -U postgres -d university_db
-
-# Ver las tablas creadas
-docker-compose exec postgres psql -U postgres -d university_db -c "\dt"
-```
-
-### Datos Persistentes
-
-Los datos de PostgreSQL se almacenan en un volumen Docker (`postgres_data`), por lo que **no se pierden** cuando detienes el contenedor.
-
-Para **resetear completamente la base de datos**:
-
-```bash
-# 1. Detener y eliminar todo (incluyendo volúmenes)
-docker-compose down -v
-
-# 2. Volver a levantar
-docker-compose up -d
-```
-
----
-
-## 📋 Descripción
-
-Sistema universitario completo que gestiona:
-
-| Módulo | Funcionalidad | Estado |
-|--------|---------------|--------|
-| 👨‍🎓 **Estudiantes** | Registro, consulta, cambio de carrera, graduación | ✅ Completo |
-| 👨‍🏫 **Profesores** | Gestión de docentes, especialidades y disponibilidad | ✅ Completo |
-| 🏛️ **Facultades** | Estructura organizacional de la universidad | ✅ Completo |
-| 🎓 **Carreras** | Programas académicos por facultad | ✅ Completo |
-| 📚 **Cursos** | Catálogo de cursos con créditos y prerrequisitos | ✅ Completo |
-| 📋 **Secciones** | Horarios, aulas, cupos y asignación de profesores | ✅ Completo |
-| 📝 **Matrículas** | Proceso de matrícula con validaciones | ⚠️ Parcial |
-
----
-
-## 🌐 API REST Endpoints
-
-### 📊 Resumen de Endpoints
-
-| Módulo | Base Path | Endpoints | Estado |
-|--------|-----------|-----------|--------|
-| 🔐 **Autenticación** | `/api/auth` | 2 | ✅ Funcional |
-| 👨‍🎓 **Estudiantes** | `/api/estudiantes` | 6 | ✅ Funcional |
-| 👨‍🏫 **Profesores** | `/api/profesores` | 3 | ✅ Funcional |
-| 🏛️ **Facultades** | `/api/facultades` | 3 | ✅ Funcional |
-| 🎓 **Carreras** | `/api/carreras` | 3 | ✅ Funcional |
-| 📚 **Cursos** | `/api/cursos` | 3 | ✅ Funcional |
-| 📋 **Secciones** | `/api/secciones` | 3 | ✅ Funcional |
-| 📝 **Matrículas** | `/api/matriculas` | 4 | ⚠️ 1 funcional |
-| **TOTAL** | - | **27** | **24 operativos** |
-
-### 🚀 Ejemplos de Uso
-
-#### Crear un Estudiante
-```bash
-POST http://localhost:8080/university-api/api/estudiantes
-Content-Type: application/json
-
+**Resultado esperado:**
+```json
 {
-  "nombre": "Juan",
-  "apellido": "Pérez",
-  "tipoDocumento": "DNI",
-  "numeroDocumento": "12345678",
-  "email": "juan.perez@example.com",
-  "fechaNacimiento": "2000-01-15"
+  "id": 1,
+  "estudianteId": 1,
+  "seccionId": 1,
+  "estado": "ACTIVO",
+  "costo": 500.00,
+  "fechaMatricula": "2025-11-25T01:36:00"
 }
 ```
 
-📖 **Ver documentación completa en**: [ENDPOINTS_POSTMAN.md](ENDPOINTS_POSTMAN.md)
+---
+
+### **Paso 6: Verificar Email (Mailtrap)**
+
+1. Ir a: https://mailtrap.io/inboxes
+2. Login con tus credenciales
+3. Verás un email: **"Confirmación de Matrícula - Introducción a la Programación"**
 
 ---
 
-## 🛠️ Stack Tecnológico
+### **Paso 7: Verificar Auditoría (Kafka)**
 
-| Componente | Tecnología | Versión |
-|------------|-----------|---------|
-| **Framework** | Spring Boot | 3.5.6 |
-| **Lenguaje** | Java | 21 |
-| **Base de Datos** | PostgreSQL | 16 |
-| **ORM** | Spring Data JPA | 3.5.x |
-| **Seguridad** | Spring Security + JWT | 6.5.x |
-| **Build** | Maven | 3.9+ |
-| **Contenedores** | Docker + Docker Compose | - |
+1. Abrir Kafka UI: http://localhost:8081
+2. Click en **Topics** → `matricula-audit-events`
+3. Click en **Messages**
+4. Verás el evento JSON con toda la información
 
 ---
 
-## 📚 Documentación
+## 🔄 Flujo de una Matrícula
 
-### 🚀 Para Empezar
-- 📘 **[ENDPOINTS_POSTMAN.md](ENDPOINTS_POSTMAN.md)** ⭐ - Guía completa de API con ejemplos
-- 📗 **[postman/](postman/)** - Colección de Postman lista para importar
-- 📕 **[DOCKER_GUIDE.md](DOCKER_GUIDE.md)** - Guía de dockerización
-
----
-
-## ✅ Estado de Implementación
-
-### Completado ✅
-- [x] **Modelo de dominio completo** con DDD (7 entidades principales)
-- [x] **Value Objects** con validaciones
-- [x] **Agregados correctamente definidos** (5 Aggregate Roots)
-- [x] **40+ Use Cases implementados** en 7 Application Services
-- [x] **Repositorios JPA completos** con adaptadores hexagonales
-- [x] **5 Controllers REST funcionales** con 24 endpoints operativos
-- [x] **Documentación completa de API** con Postman
-- [x] **Docker Compose** configurado y funcional
-
----
-
-## 📧 Información del Proyecto
-
-**Organización**: Soft Prime Solutions  
-**Proyecto**: Clean Architecture University System  
-**Última actualización**: 2025-10-31
+```
+1. POST /matriculas
+   ↓
+2. MatriculaController recibe petición
+   ↓
+3. MatriculaApplicationService (caso de uso)
+   ↓
+4. Validaciones de negocio (dominio)
+   ↓
+5. Guardar en PostgreSQL
+   ↓
+6. Crear EstudianteMatriculadoEvent
+   ↓
+7a. Publicar a RabbitMQ        7b. Publicar a Kafka
+    (email-queue)                  (matricula-audit-events)
+   ↓                              ↓
+8. EmailConsumer recibe         Evento guardado para auditoría
+   ↓
+9. Enviar email vía Mailtrap
+   ↓
+10. Email en inbox
+```
 
 ---
 
-⭐ **Si este proyecto te resultó útil, considera darle una estrella!**
+## 📧 Endpoints Principales
 
-🚀 **Happy Coding!**
+### Matrículas
+- `POST /university-api/matriculas` - Crear matrícula
+- `PUT /university-api/matriculas/{id}/anular` - Anular matrícula
+- `GET /university-api/matriculas/{id}` - Consultar matrícula
+
+### Estudiantes
+- `POST /university-api/estudiantes` - Crear estudiante
+- `GET /university-api/estudiantes/{id}` - Buscar por ID
+- `POST /university-api/estudiantes/{id}/graduar` - Graduar
+
+### Cursos
+- `POST /university-api/cursos` - Crear curso
+- `GET /university-api/cursos` - Listar cursos
+
+**Documentación completa:**
+- Swagger UI: http://localhost:9100/swagger-ui.html
+- `EJEMPLOS_MATRICULA_JSON.md` - Ejemplos de payloads
+- `ENDPOINTS_CON_MENSAJERIA.md` - Endpoints con RabbitMQ/Kafka
+
+---
+
+## 🐳 Comandos Docker Útiles
+
+```powershell
+# Iniciar
+docker-compose up -d
+
+# Detener
+docker-compose down
+
+# Ver logs
+docker-compose logs -f app
+
+# Rebuild
+docker-compose up -d --build
+
+# Ver estado
+docker-compose ps
+
+# Reiniciar solo la app
+docker-compose restart app
+
+# Ver logs de BD
+docker-compose logs postgres
+
+# Entrar a PostgreSQL
+docker-compose exec postgres psql -U postgres -d university_db
+```
+
+---
+
+## 🔍 Troubleshooting
+
+### Error: "Port already in use"
+```powershell
+# Ver qué usa el puerto 9100
+netstat -ano | findstr :9100
+
+# Matar el proceso
+taskkill /PID <PID> /F
+```
+
+### Error: "Cannot connect to database"
+```powershell
+# Verificar que PostgreSQL está UP
+docker-compose ps
+
+# Ver logs de PostgreSQL
+docker-compose logs postgres
+```
+
+### Email no llega
+```powershell
+# Verificar consumidores RabbitMQ
+curl -u admin:admin1234 http://localhost:15672/api/queues/%2F/email-queue
+
+# Ver logs de email consumer
+docker-compose logs app | Select-String "Email"
+```
+
+### Kafka sin mensajes
+```powershell
+# Listar topics
+docker-compose exec kafka kafka-topics --bootstrap-server localhost:9092 --list
+
+# Ver logs de Kafka publisher
+docker-compose logs app | Select-String "KAFKA"
+```
+
+---
+
+## 📊 Monitoreo
+
+### RabbitMQ Management
+- **URL:** http://localhost:15672
+- **User:** admin
+- **Pass:** admin1234
+
+### Kafka UI
+- **URL:** http://localhost:8081
+
+### Actuator (Spring Boot)
+- **Health:** http://localhost:9100/actuator/health
+- **Metrics:** http://localhost:9100/actuator/metrics
+
+---
+
+## 🔐 Seguridad
+
+**IMPORTANTE:** Por defecto, la seguridad está **deshabilitada** para testing.
+
+Para habilitar JWT en producción, edita `SecurityConfig.java`:
+
+```java
+// Cambiar de:
+.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+
+// A:
+.authorizeHttpRequests(auth -> auth
+    .requestMatchers("/api/auth/**").permitAll()
+    .anyRequest().authenticated()
+)
+```
+
+---
+
+## 📚 Documentación Adicional
+
+- **EJEMPLOS_MATRICULA_JSON.md** - Payloads de ejemplo
+- **ENDPOINTS_CON_MENSAJERIA.md** - Endpoints con RabbitMQ/Kafka
+- **MESSAGING_README.md** - Configuración de mensajería
+- **prueba-final-con-logs.ps1** - Script de prueba completo
+- **diagnostico-email.ps1** - Diagnóstico de emails
+
+---
+
+## ⚡ Quick Start (Resumen)
+
+```powershell
+# 1. Iniciar servicios
+docker-compose up -d
+
+# 2. Verificar health (esperar 30s)
+curl http://localhost:9100/actuator/health
+
+# 3. Crear matrícula
+$body = '{"estudianteId": 1, "seccionId": 1, "costo": 500.00}'
+Invoke-RestMethod -Uri "http://localhost:9100/university-api/matriculas" `
+                  -Method POST -Body $body -ContentType "application/json"
+
+# 4. Ver email: https://mailtrap.io/inboxes
+# 5. Ver Kafka: http://localhost:8081
+```
+
+---
+
+## 👨‍💻 Desarrollo
+
+Desarrollado como parte del curso de **Arquitectura de Software - TECSUP**
+
+**Versión:** 2.0  
+**Java:** 21  
+**Spring Boot:** 3.5.7
+
+---
+
+## 📄 Licencia
+
+Este proyecto es de uso educativo.
+
+¡Listo para ejecutar! 🚀
 

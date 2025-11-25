@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 
 @Tag(name = "Estudiantes", description = "API para gestión de estudiantes")
 @RestController
-@RequestMapping("/api/estudiantes")
+@RequestMapping("/estudiantes")
 public class EstudianteController {
 
     private final EstudianteApplicationService estudianteApplicationService;

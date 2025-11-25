@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
  * Maneja login y generación de tokens JWT
  */
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/auth")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;

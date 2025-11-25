@@ -1,0 +1,464 @@
+{
+  "info": {
+    "name": "Clean Architecture University - Demo RabbitMQ y Kafka",
+    "description": "Colección para probar el sistema de mensajería con RabbitMQ y Kafka",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9100/university-api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "📋 Autenticación",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "    pm.environment.set(\"token\", jsonData.token);",
+                  "    console.log(\"Token guardado: \" + jsonData.token.substring(0, 20) + \"...\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Autenticarse y obtener el token JWT"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🎓 Gestión Académica - Matrículas",
+      "item": [
+        {
+          "name": "Crear Matrícula (RabbitMQ + Kafka)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Matrícula creada correctamente\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property('matriculaId');",
+                  "    pm.expect(jsonData).to.have.property('estudianteId');",
+                  "    pm.expect(jsonData).to.have.property('estado');",
+                  "});",
+                  "",
+                  "console.log(\"✅ Matrícula creada - Eventos enviados a RabbitMQ y Kafka\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 1,\n  \"seccionId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/matricular",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "matricular"]
+            },
+            "description": "Crea una matrícula y envía eventos a:\n- RabbitMQ (email-queue) → EmailNotificationConsumer\n- Kafka (matricula-audit-events) → AuditEventConsumer"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Matrícula - María González (E2→S2)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 2,\n  \"seccionId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/matricular",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "matricular"]
+            },
+            "description": "María Elena González → Introducción a la Programación - Sección B"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Matrícula - Carlos Rodríguez (E3→S3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 3,\n  \"seccionId\": 3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/matricular",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "matricular"]
+            },
+            "description": "Carlos Alberto Rodríguez → Matemática Básica - Sección A"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Matrícula - Ana Martínez (E4→S4)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 4,\n  \"seccionId\": 4\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/matricular",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "matricular"]
+            },
+            "description": "Ana Lucía Martínez → POO - Sección A"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Matrícula - Pedro Fernández (E5→S5)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 5,\n  \"seccionId\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/matricular",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "matricular"]
+            },
+            "description": "Pedro José Fernández → POO - Sección B"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Matrícula - Laura Sánchez (E6→S6)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 6,\n  \"seccionId\": 6\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/matricular",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "matricular"]
+            },
+            "description": "Laura Patricia Sánchez → Estructuras de Datos"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Matrícula - Diego López (E7→S7)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 7,\n  \"seccionId\": 7\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/matricular",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "matricular"]
+            },
+            "description": "Diego Fernando López → Bases de Datos I - Sección A"
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Matrícula - Carmen Torres (E8→S8)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 8,\n  \"seccionId\": 8\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/matricular",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "matricular"]
+            },
+            "description": "Carmen Rosa Torres → Bases de Datos I - Sección B"
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Matrículas de Estudiante",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/estudiante/1/matriculas",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "estudiante", "1", "matriculas"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Rectificar Matrícula (Cambiar Curso)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matriculaId\": 1,\n  \"nuevaSeccionId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/rectificar-matricula",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "rectificar-matricula"]
+            },
+            "description": "Cambia al estudiante de curso. También envía eventos a RabbitMQ y Kafka."
+          },
+          "response": []
+        },
+        {
+          "name": "Anular Matrícula",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matriculaId\": 1,\n  \"motivo\": \"Estudiante solicitó retiro del curso\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/gestion-academica/anular-matricula",
+              "host": ["{{base_url}}"],
+              "path": ["gestion-academica", "anular-matricula"]
+            },
+            "description": "Cancela una matrícula. También envía eventos a RabbitMQ y Kafka."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "👨‍🎓 Estudiantes",
+      "item": [
+        {
+          "name": "Listar Estudiantes Activos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/estudiantes/activos",
+              "host": ["{{base_url}}"],
+              "path": ["estudiantes", "activos"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar Estudiante por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/estudiantes/1",
+              "host": ["{{base_url}}"],
+              "path": ["estudiantes", "1"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🏫 Secciones",
+      "item": [
+        {
+          "name": "Listar Secciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/secciones",
+              "host": ["{{base_url}}"],
+              "path": ["secciones"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "❤️ Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/health",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "health"]
+            },
+            "description": "Verifica que la aplicación está funcionando"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+

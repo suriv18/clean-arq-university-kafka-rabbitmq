@@ -6,7 +6,32 @@
 -- Base de Datos: PostgreSQL
 -- =============================================================================
 
--- Creación de tablas para el sistema de matrícula universitaria
+-- =============================================================================
+-- ELIMINAR VISTAS EXISTENTES
+-- =============================================================================
+DROP VIEW IF EXISTS v_estadisticas_matricula CASCADE;
+DROP VIEW IF EXISTS v_carga_academica_profesor CASCADE;
+DROP VIEW IF EXISTS v_historial_academico CASCADE;
+DROP VIEW IF EXISTS v_matriculas CASCADE;
+
+-- =============================================================================
+-- ELIMINAR TABLAS EXISTENTES (en orden inverso por dependencias)
+-- =============================================================================
+DROP TABLE IF EXISTS calificacion CASCADE;
+DROP TABLE IF EXISTS pago CASCADE;
+DROP TABLE IF EXISTS matricula CASCADE;
+DROP TABLE IF EXISTS seccion CASCADE;
+DROP TABLE IF EXISTS prerrequisito CASCADE;
+DROP TABLE IF EXISTS curso CASCADE;
+DROP TABLE IF EXISTS carrera CASCADE;
+DROP TABLE IF EXISTS facultad CASCADE;
+DROP TABLE IF EXISTS profesor CASCADE;
+DROP TABLE IF EXISTS estudiante CASCADE;
+DROP TABLE IF EXISTS tipo_documento CASCADE;
+
+-- =============================================================================
+-- CREACIÓN DE TABLAS
+-- =============================================================================
 
 -- Tabla TIPO_DOCUMENTO
 CREATE TABLE tipo_documento (
@@ -32,7 +57,7 @@ COMMENT ON COLUMN tipo_documento.activo IS 'Indica si el tipo de documento está
 
 -- Tabla ESTUDIANTE
 CREATE TABLE estudiante (
-    estudiante_id SERIAL PRIMARY KEY,
+    estudiante_id BIGSERIAL PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL,
     apellido VARCHAR(50) NOT NULL,
     tipo_documento_id CHAR(1) NOT NULL,
@@ -50,7 +75,7 @@ CREATE TABLE estudiante (
 
 -- Tabla PROFESOR
 CREATE TABLE profesor (
-    profesor_id SERIAL PRIMARY KEY,
+    profesor_id BIGSERIAL PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL,
     apellido VARCHAR(50) NOT NULL,
     tipo_documento_id CHAR(1) NOT NULL,
@@ -67,7 +92,7 @@ CREATE TABLE profesor (
 
 -- Tabla FACULTAD
 CREATE TABLE facultad (
-    facultad_id SERIAL PRIMARY KEY,
+    facultad_id BIGSERIAL PRIMARY KEY,
     nombre VARCHAR(100) UNIQUE NOT NULL,
     descripcion TEXT,
     ubicacion VARCHAR(100),
@@ -78,8 +103,8 @@ CREATE TABLE facultad (
 
 -- Tabla CARRERA
 CREATE TABLE carrera (
-    carrera_id SERIAL PRIMARY KEY,
-    facultad_id INTEGER NOT NULL,
+    carrera_id BIGSERIAL PRIMARY KEY,
+    facultad_id BIGINT NOT NULL,
     nombre VARCHAR(100) NOT NULL,
     descripcion TEXT,
     duracion_semestres INTEGER NOT NULL,
@@ -92,8 +117,8 @@ CREATE TABLE carrera (
 
 -- Tabla CURSO
 CREATE TABLE curso (
-    curso_id SERIAL PRIMARY KEY,
-    carrera_id INTEGER NOT NULL,
+    curso_id BIGSERIAL PRIMARY KEY,
+    carrera_id BIGINT NOT NULL,
     codigo VARCHAR(20) UNIQUE NOT NULL,
     nombre VARCHAR(100) NOT NULL,
     descripcion TEXT,
@@ -109,9 +134,9 @@ CREATE TABLE curso (
 COMMENT ON COLUMN curso.version IS 'Control de versión para Optimistic Locking (JPA @Version)';
 
 CREATE TABLE prerrequisito (
-    prerrequisito_id SERIAL PRIMARY KEY,
-    curso_id INTEGER NOT NULL,
-    curso_req_id INTEGER NOT NULL,
+    prerrequisito_id BIGSERIAL PRIMARY KEY,
+    curso_id BIGINT NOT NULL,
+    curso_req_id BIGINT NOT NULL,
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_curso FOREIGN KEY (curso_id) REFERENCES curso(curso_id) ON DELETE CASCADE,
     CONSTRAINT fk_curso_req FOREIGN KEY (curso_req_id) REFERENCES curso(curso_id) ON DELETE CASCADE,
@@ -121,9 +146,9 @@ CREATE TABLE prerrequisito (
 
 -- Tabla SECCION
 CREATE TABLE seccion (
-    seccion_id SERIAL PRIMARY KEY,
-    curso_id INTEGER NOT NULL,
-    profesor_id INTEGER NOT NULL,
+    seccion_id BIGSERIAL PRIMARY KEY,
+    curso_id BIGINT NOT NULL,
+    profesor_id BIGINT NOT NULL,
     codigo VARCHAR(20) NOT NULL,
     capacidad_maxima INTEGER NOT NULL,
     aula VARCHAR(50),
@@ -142,9 +167,9 @@ CREATE TABLE seccion (
 
 -- Tabla MATRICULA
 CREATE TABLE matricula (
-    matricula_id SERIAL PRIMARY KEY,
-    estudiante_id INTEGER NOT NULL,
-    seccion_id INTEGER NOT NULL,
+    matricula_id BIGSERIAL PRIMARY KEY,
+    estudiante_id BIGINT NOT NULL,
+    seccion_id BIGINT NOT NULL,
     fecha_matricula DATE NOT NULL DEFAULT CURRENT_DATE,
     estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
     costo NUMERIC(10, 2) NOT NULL,
@@ -160,8 +185,8 @@ CREATE TABLE matricula (
 
 -- Tabla PAGO
 CREATE TABLE pago (
-    pago_id SERIAL PRIMARY KEY,
-    matricula_id INTEGER NOT NULL,
+    pago_id BIGSERIAL PRIMARY KEY,
+    matricula_id BIGINT NOT NULL,
     fecha_pago DATE NOT NULL DEFAULT CURRENT_DATE,
     monto NUMERIC(10, 2) NOT NULL,
     metodo_pago VARCHAR(50) NOT NULL,
@@ -175,8 +200,8 @@ CREATE TABLE pago (
 
 -- Tabla CALIFICACION
 CREATE TABLE calificacion (
-    calificacion_id SERIAL PRIMARY KEY,
-    matricula_id INTEGER NOT NULL,
+    calificacion_id BIGSERIAL PRIMARY KEY,
+    matricula_id BIGINT NOT NULL,
     nota NUMERIC(5, 2),
     observacion TEXT,
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  */
 @Tag(name = "Profesores", description = "API para gestión de profesores")
 @RestController
-@RequestMapping("/api/profesores")
+@RequestMapping("/profesores")
 public class ProfesorController {
 
     private final CrearProfesorUseCase crearProfesorUseCase;

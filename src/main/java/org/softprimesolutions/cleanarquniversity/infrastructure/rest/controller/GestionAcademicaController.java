@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @Tag(name = "Gestión Académica", description = "API para operaciones administrativas. Todos los IDs de profesores son tipo Long.")
 @RestController
-@RequestMapping("/api/gestion-academica")
+@RequestMapping("/gestion-academica")
 public class GestionAcademicaController {
 
     private final GestionAcademicaApplicationService gestionAcademicaService;
